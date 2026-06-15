@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI/ML Data Science Fraud Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen">
+
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-3 h-3 rounded-full bg-indigo-500 animate-pulse"></div>
+            <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+                PRO-DATA // ML Model Prediction Engine
+            </h1>
+        </div>
+        <div class="text-sm text-slate-400 font-mono">Backend Status: <span class="text-emerald-400 font-bold">Python Live</span></div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 lg:p-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-5 shadow-xl">
+                <h2 class="text-lg font-semibold mb-4 text-slate-200">📥 Data Science Pipeline Input</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-400 mb-2">Paste 30 Comma Separated Records</label>
+                        <textarea id="bulkAmounts" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-indigo-500 font-mono text-sm resize-none" placeholder="150, 420, 9700..."></textarea>
+                    </div>
+                    <button onclick="sendToPythonBackend()" class="w-full bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-600 hover:to-cyan-600 text-white font-medium py-2.5 px-4 rounded-lg shadow-lg cursor-pointer transition">
+                        Run SciKit-Learn Inference
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-slate-800/50 border border-slate-700/60 rounded-xl p-5 shadow-xl flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-3">
+                        <h2 class="text-lg font-semibold text-slate-200">ML Model Output Metadata</h2>
+                        <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-slate-700 text-slate-400">Awaiting Pipeline Array</span>
+                    </div>
+                    <div class="space-y-3">
+                        <p id="txDescription" class="text-sm text-slate-300">Data arrays sent here will undergo Scikit-Learn Random Forest structural testing.</p>
+                        <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
+                            <span class="block text-[10px] uppercase font-bold tracking-widest text-slate-500 mb-1">Random Forest Core Reason Log</span>
+                            <p id="txReason" class="text-xs font-mono text-slate-400">Inference engine: Ready.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-5 flex flex-col items-center">
+                <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 w-full text-left">🔴 ML Predicted Fraud</h3>
+                <div class="w-full max-w-[200px] aspect-square"><canvas id="fraudDonut"></canvas></div>
+            </div>
+            <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-5 flex flex-col items-center">
+                <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 w-full text-left">🟢 ML Predicted Genuine</h3>
+                <div class="w-full max-w-[200px] aspect-square"><canvas id="normalDonut"></canvas></div>
+            </div>
+            <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-5 flex flex-col justify-between">
+                <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Mathematical Bounds</h3>
+                <div class="grid grid-cols-2 gap-4 my-auto">
+                    <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                        <span class="text-xs text-slate-400 block">N-Elements</span>
+                        <span id="totalCount" class="text-2xl font-bold font-mono text-cyan-400">0</span>
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                        <span class="text-xs text-slate-400 block">Calculated Anomaly %</span>
+                        <span id="fraudRatio" class="text-2xl font-bold font-mono text-purple-400">0.0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-5 shadow-xl">
+            <h3 class="text-base font-semibold text-slate-200 mb-4">ML Decision Boundary Matrix (Last 30 Stream)</h3>
+            <div class="w-full h-64"><canvas id="trendLineChart"></canvas></div>
+        </div>
+    </main>
+
+    <script>
+        let fraudDonutChart, normalDonutChart, trendLineChart;
+
+        window.onload = function() {
+            const config = { type: 'doughnut', data: { datasets: [{ data: [0, 100], backgroundColor: ['#6366f1', '#1e293b'], borderWidth: 0 }] }, options: { cutout: '75%', plugins: { legend: false } } };
+            fraudDonutChart = new Chart(document.getElementById('fraudDonut').getContext('2d'), JSON.parse(JSON.stringify(config)));
+            fraudDonutChart.data.datasets[0].backgroundColor = ['#ef4444', '#1e293b'];
+            
+            normalDonutChart = new Chart(document.getElementById('normalDonut').getContext('2d'), JSON.parse(JSON.stringify(config)));
+            normalDonutChart.data.datasets[0].backgroundColor = ['#10b981', '#1e293b'];
+
+            trendLineChart = new Chart(document.getElementById('trendLineChart').getContext('2d'), {
+                type: 'line', data: { labels: [], datasets: [{ label: 'Data Input', data: [], borderColor: '#06b6d4', backgroundColor: 'rgba(6, 182, 212, 0.1)', fill: true, tension: 0.2 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: false }, scales: { x: { grid: { color: '#334155' } }, y: { grid: { color: '#334155' } } } }
+            });
+        };
+
+        async function sendToPythonBackend() {
+            const rawInput = document.getElementById('bulkAmounts').value;
+            let parsedNumbers = rawInput.split(',').map(num => parseFloat(num.trim())).filter(num => !isNaN(num) && num > 0).slice(0, 30);
+
+            if(parsedNumbers.length === 0) return alert("Please present clean comma numbers.");
+
+            // PythonAnywhere direct target endpoint
+            const pythonBackendUrl = "https://palaktonke.pythonanywhere.com"; 
+
+            try {
+                const response = await fetch(`${pythonBackendUrl}/predict_bulk`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amounts: parsedNumbers })
+                });
+                
+                const results = await response.json();
+                updateDashboardUI(results);
+            } catch (err) {
+                alert("Error reaching Python backend. Ensure PythonAnywhere server is completely active and CORS configuration is loaded.");
+            }
+        }
+
+        function updateDashboardUI(results) {
+            let amounts = results.map(r => r.amount);
+            let labels = results.map((_, i) => `Data ${i+1}`);
+            let frauds = results.filter(r => r.prediction === 'Fraudulent').length;
+            let normals = results.length - frauds;
+
+            document.getElementById('totalCount').innerText = results.length;
+            document.getElementById('fraudRatio').innerText = ((frauds / results.length) * 100).toFixed(1) + "%";
+            
+            let lastItem = results[results.length - 1];
+            document.getElementById('statusBadge').innerText = frauds > 0 ? "⚠️ Anomaly Detected By ML" : "✅ Structural Pass";
+            document.getElementById('statusBadge').className = frauds > 0 ? "px-3 py-1 rounded-full text-xs font-bold uppercase bg-red-500/20 text-red-400 border border-red-500/30" : "px-3 py-1 rounded-full text-xs font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+            
+            document.getElementById('txDescription').innerText = `Batch verification completed using Random Forest. Last entry evaluated flag states: ${lastItem.prediction}.`;
+            document.getElementById('txReason').innerText = lastItem.reason;
+
+            trendLineChart.data.labels = labels;
+            trendLineChart.data.datasets[0].data = amounts;
+            trendLineChart.update();
+
+            fraudDonutChart.data.datasets[0].data = [frauds, normals];
+            fraudDonutChart.update();
+
+            normalDonutChart.data.datasets[0].data = [normals, frauds];
+            normalDonutChart.update();
+        }
+    </script>
+</body>
+</html>
