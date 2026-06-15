@@ -24,7 +24,7 @@ I built this project to bridge the gap between complex Machine Learning models a
 * Flask (`app.py`): Acts as the bridge/API that takes the 30 inputs from the HTML form, passes them to the trained ML model, and sends the prediction back to the dashboard.
 * PythonAnywhere: Used to host and deploy the web application live on the cloud.
 
-### 3. Machine Learning & Data Processing
+3. Machine Learning & Data Processing
 * Pandas & NumPy: Used to clean the highly dimensional dataset, handle structural balancing, and transform numeric features.
 * Random Forest Classifier (Scikit-Learn): The core ML algorithm chosen for training. It handles non-linear relationships and high-dimensional data perfectly, ensuring high precision and recall scores while minimizing false positives.
 * 30 Feature Inputs: The model analyzes 30 precise numerical transaction variables (anonymized PCA components + Transaction Amount) to determine fraud probability.
